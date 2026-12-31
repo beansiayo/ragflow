@@ -4,6 +4,14 @@ When working in the enterprise repository, also read [AGENTS-ee.md](AGENTS-ee.md
 
 Use this file as the local operating guide for the current codebase. Prefer the code and the current AGENTS.md over any older convention or remembered project shape.
 
+## Maintaining the custom fork
+
+- On custom and branches based on it, read [CUSTOMIZATIONS.md](CUSTOMIZATIONS.md) before editing. Keep main aligned with upstream/main by fast-forward only.
+- Add or update the relevant entry in the same PR as each customization. Record the behavior, affected paths, merge decisions, regression checks and traceable changes. Retain retired entries with the reason for removal.
+- For upstream merges, follow [the sync procedure](docs/custom/upstream-sync.md). Review overlapping changes and any reused conflict resolutions. Preserve required behavior while incorporating upstream fixes. Avoid blanket file replacement.
+- Verify every active entry even after a clean merge. Record the upstream revision, decisions, actual test results and remaining gaps in [the sync history](docs/custom/sync-history.md). Use a merge commit to preserve upstream ancestry.
+- Before pushing, run `bash tools/scripts/check-custom.sh origin/custom HEAD` from the repository root on the committed branch. This checks records only. Run the relevant regression tests separately.
+
 ## Core Stance
 - Treat legacy code as liability, not as a compatibility target.
 - Prefer deletion over shims, deprecated branches, wrapper APIs, and dual-track migration notes.

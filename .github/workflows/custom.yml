@@ -1,0 +1,20 @@
+name: Custom maintenance
+on:
+  pull_request:
+    branches: [custom]
+
+permissions:
+  contents: read
+
+jobs:
+  checklist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check customization records
+        run: bash tools/scripts/check-custom.sh "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
+      - name: Test checklist rules
+        run: bash tools/scripts/test-check-custom.sh
