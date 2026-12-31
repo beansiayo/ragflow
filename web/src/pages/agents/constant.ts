@@ -14,8 +14,6 @@
  *  limitations under the License.
  */
 
-import { AgentCategory, FlowType } from '@/constants/agent';
-import { AgentListItemType } from '@/interfaces/database/agent';
 import {
   Box,
   ChartPie,
@@ -24,12 +22,6 @@ import {
   PencilRuler,
   Sparkle,
 } from 'lucide-react';
-
-export const AgentTabs = [
-  FlowType.Compiler,
-  FlowType.Flow,
-  FlowType.Agent,
-] as const;
 
 export enum TemplateMenuItemKey {
   Recommended = 'Recommended',
@@ -72,12 +64,3 @@ export const TemplateMenuItems = [
     key: TemplateMenuItemKey.Other,
   },
 ] as const;
-
-/**
- * Map canvas_category → FlowType for resolving icons in agent cards.
- */
-export const CanvasCategoryToFlowType: Record<string, FlowType> = {
-  [AgentCategory.AgentCanvas]: FlowType.Agent,
-  [AgentCategory.DataflowCanvas]: FlowType.Flow,
-  [AgentListItemType.CompilationTemplateGroup]: FlowType.Compiler,
-};

@@ -14,10 +14,15 @@
  *  limitations under the License.
  */
 
-import { render, screen } from '@testing-library/react';
+import { useIsDesktopRuntime } from '@/hooks/use-is-desktop';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { NavGroupListFilterBar } from './components/nav-group-list-filter-bar';
 import NavGroupLayout from './nav-group-layout';
+
+jest.mock('@/hooks/use-is-desktop', () => ({
+  useIsDesktopRuntime: jest.fn(() => false),
+}));
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -31,6 +36,7 @@ function renderListPage(pathname: string) {
           <Route path="/datasets" element={<NavGroupListFilterBar />} />
           <Route path="/memories" element={<NavGroupListFilterBar />} />
           <Route path="/chats" element={<NavGroupListFilterBar />} />
+          <Route path="/agents" element={<NavGroupListFilterBar />} />
           <Route path="/searches" element={<NavGroupListFilterBar />} />
         </Route>
       </Routes>
@@ -39,6 +45,23 @@ function renderListPage(pathname: string) {
 }
 
 describe('NavGroupLayout list page header', () => {
+  it('switches from chat to agents and back to search', () => {
+    renderListPage('/chats');
+    fireEvent.click(screen.getByText('header.flow'));
+    expect(screen.getByText('header.flow')).toHaveAttribute('data-state', 'on');
+    fireEvent.click(screen.getByText('header.search'));
+    expect(screen.getByText('header.search')).toHaveAttribute(
+      'data-state',
+      'on',
+    );
+  });
+
+  it('hides the server-only agent tab on desktop', () => {
+    jest.mocked(useIsDesktopRuntime).mockReturnValueOnce(true);
+    renderListPage('/chats');
+    expect(screen.queryByText('header.flow')).not.toBeInTheDocument();
+  });
+
   it.each([
     ['/datasets', 'header.dataset', 'sidebar.context', true],
     ['/memories', 'header.memories', 'sidebar.context', true],

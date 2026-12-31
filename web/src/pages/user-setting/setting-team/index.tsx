@@ -14,24 +14,24 @@
  *  limitations under the License.
  */
 
-import { PageFrame } from '@/components/page-frame';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useTranslation } from 'react-i18next';
-
-import Spotlight from '@/components/spotlight';
-import { SearchInput } from '@/components/ui/input';
+import { useActiveNavigation } from '@/layouts/components/app-sidebar/navigation';
+import { NavGroupListFilterBar } from '@/layouts/components/nav-group-list-filter-bar';
+import { Routes } from '@/routes';
 import { UserPlus } from 'lucide-react';
-import { useState } from 'react';
+import { type ChangeEvent, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import AddingUserModal from './add-user-modal';
 import { useAddUser } from './hooks';
 import TenantTable from './tenant-table';
 import UserTable from './user-table';
 
-const UserSettingTeam = () => {
+export default function UserSettingTeam() {
   const { t } = useTranslation();
-  const [searchTerm, setSearchTerm] = useState('');
-  const [searchUser, setSearchUser] = useState('');
+  const { pageTab } = useActiveNavigation();
+  const isJoined = pageTab?.activePath === Routes.JoinedTeams;
+  const [memberSearch, setMemberSearch] = useState('');
+  const [teamSearch, setTeamSearch] = useState('');
   const {
     addingTenantModalVisible,
     hideAddingTenantModal,
@@ -39,54 +39,33 @@ const UserSettingTeam = () => {
     handleAddUserOk,
   } = useAddUser();
 
+  function handleSearchChange(event: ChangeEvent<HTMLInputElement>) {
+    const setSearch = isJoined ? setTeamSearch : setMemberSearch;
+    setSearch(event.target.value);
+  }
+
   return (
-    <PageFrame className="relative">
-      <Spotlight />
+    <article className="flex size-full min-w-0 flex-col">
+      <header className="mb-5 min-w-0 shrink-0 px-5 pt-5">
+        <NavGroupListFilterBar
+          searchString={isJoined ? teamSearch : memberSearch}
+          onSearchChange={handleSearchChange}
+        >
+          {!isJoined && (
+            <Button onClick={showAddingTenantModal}>
+              <UserPlus className="size-4" />
+              {t('setting.invite')}
+            </Button>
+          )}
+        </NavGroupListFilterBar>
+      </header>
 
-      <div className="h-full overflow-x-hidden overflow-y-auto">
-        <Card className="bg-transparent border-none shadow-none">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 p-4">
-            {/* <User className="mr-2 h-5 w-5 text-[#1677ff]" /> */}
-            <CardTitle className="text-2xl">
-              {t('setting.teamMembers')}
-            </CardTitle>
-
-            <section className="flex gap-4 items-center">
-              <SearchInput
-                className="bg-bg-input border-border-default w-32"
-                placeholder={t('common.search')}
-                value={searchUser}
-                onChange={(e) => setSearchUser(e.target.value)}
-              />
-              <Button onClick={showAddingTenantModal}>
-                <UserPlus className=" h-4 w-4" />
-                {t('setting.invite')}
-              </Button>
-            </section>
-          </CardHeader>
-
-          <CardContent className="p-4 pt-0">
-            <UserTable searchUser={searchUser}></UserTable>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-transparent border-none shadow-none mt-8">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 p-4">
-            {/* <Users className="mr-2 h-5 w-5 text-[#1677ff]" /> */}
-            <CardTitle className="text-2xl w-fit">
-              {t('setting.joinedTeams')}
-            </CardTitle>
-            <SearchInput
-              className="bg-bg-input border-border-default w-32"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder={t('common.search')}
-            />
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <TenantTable searchTerm={searchTerm}></TenantTable>
-          </CardContent>
-        </Card>
+      <div className="min-h-0 flex-1 overflow-auto px-5 pb-5">
+        {isJoined ? (
+          <TenantTable searchTerm={teamSearch} />
+        ) : (
+          <UserTable searchUser={memberSearch} />
+        )}
       </div>
 
       {addingTenantModalVisible && (
@@ -94,10 +73,8 @@ const UserSettingTeam = () => {
           visible
           hideModal={hideAddingTenantModal}
           onOk={handleAddUserOk}
-        ></AddingUserModal>
+        />
       )}
-    </PageFrame>
+    </article>
   );
-};
-
-export default UserSettingTeam;
+}

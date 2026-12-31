@@ -15,19 +15,18 @@
  */
 
 import { PageFrame } from '@/components/page-frame';
-import { IS_DESKTOP_BUILD } from '@/constants/build-target';
-import { NextBanner } from './banner';
+import { QuickActions } from './quick-actions';
 import { Recents } from './recents';
-import { Templates } from './templates';
+import { TaskActivity } from './task-activity';
 
 const Home = () => {
   return (
     <div className="h-full pt-2.5">
-      <PageFrame className="overflow-y-auto rounded-xl border border-border-default px-5 py-3">
-        <article className="w-full space-y-10 pb-8">
-          <NextBanner />
+      <PageFrame className="overflow-hidden rounded-xl border border-border-default p-5 md:p-8 [@media(max-height:700px)]:p-4 [@media(max-height:480px)]:p-2">
+        <article className="flex min-h-0 w-full flex-1 flex-col gap-[clamp(1rem,5vh,3rem)] [@media(max-height:480px)]:gap-2">
+          <QuickActions />
           <Recents />
-          {!IS_DESKTOP_BUILD && <Templates />}
+          <TaskActivity />
         </article>
       </PageFrame>
     </div>

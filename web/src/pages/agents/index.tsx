@@ -36,7 +36,7 @@ import {
   AgentCreateMenu,
   AgentsEmptyStateActions,
 } from './agent-create-actions';
-import { AgentTabGroup } from './agent-tab-group';
+import { StudioTabGroup } from './agent-tab-group';
 import { BuiltinPipelineSection } from './builtin-pipeline-section';
 import {
   resolveAgentsEmptyState,
@@ -206,10 +206,12 @@ export default function Agents() {
             onChange={handleFilterSubmit}
             value={filterValue}
             leftPanel={
-              <AgentTabGroup
-                activeCategory={activeCategory}
-                onTabChange={handleTabChange}
-              />
+              activeType === FlowType.Agent ? undefined : (
+                <StudioTabGroup
+                  activeCategory={activeCategory}
+                  onTabChange={handleTabChange}
+                />
+              )
             }
           >
             {createActions.length > 0 && (

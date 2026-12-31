@@ -40,6 +40,8 @@ export interface IFetchKnowledgeListRequestBody {
 }
 
 export interface IFetchKnowledgeListRequestParams {
+  orderby?: 'create_time' | 'update_time';
+  include_parsing_status?: boolean;
   id?: string;
   page?: number;
   page_size?: number;

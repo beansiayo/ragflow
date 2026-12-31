@@ -39,17 +39,10 @@ import {
 } from '@/hooks/use-user-setting-request';
 import { cn } from '@/lib/utils';
 import { TenantMembershipStatus } from '@/pages/user-setting/constants';
-import {
-  LucideChevronLeft,
-  LucideChevronRight,
-  LucideLogOut,
-  LucideUnplug,
-  LucideUser,
-} from 'lucide-react';
+import { LucideLogOut, LucideUnplug, LucideUser } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BellButton } from '../bell-button';
-import { HelpMenu } from './help-menu';
 import { ThemeOptions } from './theme-options';
 import { useSidebarCollapse } from './use-sidebar-collapse';
 
@@ -83,7 +76,7 @@ export function UserFooter() {
   const { navigateToUserSettingProfile, navigateToUserSettingApi } =
     useNavigatePage();
   const { logout } = useLogout();
-  const { collapsed, toggleCollapsed } = useSidebarCollapse();
+  const { collapsed } = useSidebarCollapse();
 
   const {
     data: { avatar, nickname, email },
@@ -98,11 +91,6 @@ export function UserFooter() {
   const handleLogout = useCallback(() => {
     logout();
   }, [logout]);
-
-  const collapseLabel = collapsed
-    ? t('sidebar.expandSidebar')
-    : t('sidebar.collapseSidebar');
-  const CollapseIcon = collapsed ? LucideChevronRight : LucideChevronLeft;
 
   return (
     <footer
@@ -201,22 +189,7 @@ export function UserFooter() {
         </div>
         <EnterpriseHeaderTicketsLink />
         {hasNotification && <BellButton className="!size-8" />}
-        <HelpMenu />
       </div>
-
-      <Button
-        variant="ghost"
-        size="auto"
-        aria-label={collapseLabel}
-        title={collapseLabel}
-        onClick={toggleCollapsed}
-        className={cn(
-          'h-8 w-full shrink-0 px-2 hover:bg-bg-card focus-visible:bg-bg-card max-md:hidden',
-          collapsed ? 'justify-center' : 'justify-end',
-        )}
-      >
-        <CollapseIcon className="size-4" />
-      </Button>
     </footer>
   );
 }

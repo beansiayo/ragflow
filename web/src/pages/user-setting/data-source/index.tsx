@@ -75,13 +75,10 @@ const DataSource = () => {
 
   return (
     <PageFrame>
-      <header className="shrink-0 p-5">
+      <header className="shrink-0 px-5 py-3">
         <h2 className="text-2xl font-medium text-text-primary">
           {t('setting.dataSources')}
         </h2>
-        <p className="mt-1 text-sm text-text-secondary">
-          {t('setting.datasourceDescription')}
-        </p>
       </header>
 
       <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-5">

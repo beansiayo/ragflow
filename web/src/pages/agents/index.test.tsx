@@ -114,10 +114,8 @@ const catalog = [
   { id: 'book', title: 'Book', description: 'Long doc', filename: 'b.json' },
 ];
 
-let currentSearch = '';
 function LocationProbe() {
-  currentSearch = useLocation().search;
-  return null;
+  return <output data-testid="location-search">{useLocation().search}</output>;
 }
 
 function renderAgents(initialEntry = '/agents') {
@@ -166,60 +164,54 @@ beforeEach(() => {
   jest.clearAllMocks();
   setBuiltin();
   setListPage();
-  currentSearch = '';
 });
 
 describe('Agents tabs', () => {
-  it('defaults to the Workflow tab and requests the agent canvas list', () => {
-    renderAgents();
-    expect(screen.getByRole('heading', { name: 'Studio' })).toBeInTheDocument();
+  it.each([
+    '/agents',
+    '/agents?canvas_category=agent_canvas',
+    '/agents?canvas_category=bogus',
+  ])('shows agents under Application at %s', (path) => {
+    renderAgents(path);
+    expect(
+      screen.getByRole('heading', { name: 'Application' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Agent')).toHaveAttribute('data-state', 'on');
+    expect(screen.getByText('Chat')).toBeInTheDocument();
+    expect(screen.getByText('Search')).toBeInTheDocument();
+    expect(screen.queryByText('Pipeline')).not.toBeInTheDocument();
+    expect(screen.queryByText('Compilation')).not.toBeInTheDocument();
     expect(agentRequest.useFetchAgentListByPage).toHaveBeenCalledWith(
       AgentCategory.AgentCanvas,
     );
   });
 
-  it('renders icon tabs below Studio and beside the toolbar', () => {
-    renderAgents();
-
+  it('renders only Compilation and Pipeline below Studio and beside the toolbar', () => {
+    renderAgents('/agents?canvas_category=compilation_template_group');
     const heading = screen.getByRole('heading', { name: 'Studio' });
-    const workflowTab = screen.getByText('Workflow');
     const pipelineTab = screen.getByText('Pipeline');
     const compilationTab = screen.getByText('Compilation');
     const toolbar = screen.getByRole('toolbar');
-
-    expect(screen.getByText('Compilation')).toBeInTheDocument();
-    expect(screen.getByText('Pipeline')).toBeInTheDocument();
-    expect(heading.compareDocumentPosition(workflowTab)).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-    expect(workflowTab.compareDocumentPosition(toolbar)).toBe(
+    expect(screen.queryByText('Workflow')).not.toBeInTheDocument();
+    expect(screen.queryByText('Agent')).not.toBeInTheDocument();
+    expect(heading.compareDocumentPosition(compilationTab)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
     expect(compilationTab.compareDocumentPosition(pipelineTab)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
-    expect(pipelineTab.compareDocumentPosition(workflowTab)).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-    expect(workflowTab.closest('h1')?.parentElement).toBe(
+    expect(pipelineTab.closest('h1')?.parentElement).toBe(
       toolbar.parentElement,
     );
-
-    for (const [label, iconClass] of [
-      ['Compilation', 'lucide-shapes'],
-      ['Pipeline', 'lucide-route'],
-      ['Workflow', 'lucide-network'],
-    ]) {
-      expect(screen.getByText(label).querySelector('svg')).toHaveClass(
-        iconClass,
-      );
-    }
+    expect(compilationTab.querySelector('svg')).toHaveClass('lucide-shapes');
+    expect(pipelineTab.querySelector('svg')).toHaveClass('lucide-route');
   });
 
   it('switches the tab through the URL and resets the page', () => {
-    renderAgents('/agents?page=3');
+    renderAgents('/agents?canvas_category=compilation_template_group&page=3');
     fireEvent.click(screen.getByText('Pipeline'));
 
+    const currentSearch = screen.getByTestId('location-search').textContent;
     expect(currentSearch).toContain(
       `canvas_category=${AgentCategory.DataflowCanvas}`,
     );
@@ -228,20 +220,13 @@ describe('Agents tabs', () => {
       AgentCategory.DataflowCanvas,
     );
   });
-
-  it('falls back to the Workflow tab for an unknown canvas_category', () => {
-    renderAgents('/agents?canvas_category=bogus');
-    expect(agentRequest.useFetchAgentListByPage).toHaveBeenCalledWith(
-      AgentCategory.AgentCanvas,
-    );
-  });
 });
 
 describe('Agents create actions per tab', () => {
   // The + dropdown and the non-search empty state render the same action
   // list; the empty state exposes them as plain buttons, which jsdom can
   // click reliably (radix dropdowns require pointer-capture polyfills).
-  it('shows all three actions on the Workflow tab', () => {
+  it('shows all three actions on the Agent tab', () => {
     setListPage({ data: [], debouncedSearchString: '' });
     renderAgents();
     expect(screen.getByText('Create from blank')).toBeInTheDocument();
@@ -279,7 +264,7 @@ describe('Agents create actions per tab', () => {
     expect(screen.queryByTestId('agent-create-menu')).toBeNull();
   });
 
-  it('opens workflow templates from the Workflow tab', () => {
+  it('opens workflow templates from the Agent tab', () => {
     setListPage({ data: [], debouncedSearchString: '' });
     renderAgents();
     fireEvent.click(screen.getByText('Create from template'));

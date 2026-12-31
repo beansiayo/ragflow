@@ -30,7 +30,7 @@ import { useMemorySidebarCollapse } from '@/hooks/use-memory-sidebar-collapse';
 import { useSearchSidebarCollapse } from '@/hooks/use-search-sidebar-collapse';
 import { cn } from '@/lib/utils';
 import { Routes } from '@/routes';
-import { LucidePanelLeftOpen } from 'lucide-react';
+import { LucidePanelLeftClose, LucidePanelLeftOpen } from 'lucide-react';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
@@ -46,7 +46,7 @@ import { UserFooter } from './user-footer';
 
 function AppSidebarContent() {
   const { t } = useTranslation();
-  const { collapsed } = useSidebarCollapse();
+  const { collapsed, toggleCollapsed } = useSidebarCollapse();
   const {
     collapsed: datasetSidebarCollapsed,
     toggleCollapsed: toggleDatasetSidebar,
@@ -131,6 +131,10 @@ function AppSidebarContent() {
     ? activeSecondarySidebar
     : undefined;
 
+  const toggleLabel = collapsed
+    ? t('sidebar.expandSidebar')
+    : t('sidebar.collapseSidebar');
+
   return (
     <aside
       className={cn(
@@ -139,49 +143,72 @@ function AppSidebarContent() {
         collapsed && activeSecondarySidebar && 'border-r border-border-button',
       )}
     >
-      <SidebarHeader className="justify-start px-2 md:px-3">
-        {!(collapsed && collapsedSecondarySidebar) && (
-          <Link
-            to={Routes.Root}
-            aria-label="RAGFlow"
-            className={cn(
-              'flex size-10 shrink-0 items-center justify-center',
-              !collapsed && 'ml-1.5',
-              collapsedSecondarySidebar && 'max-md:hidden',
-            )}
-          >
-            <img
-              src="/logo.svg"
-              alt="RAGFlow logo"
-              className={cn(
-                'size-8 transition-[width,height] duration-300 ease-in-out',
-                { 'size-5': collapsed },
-              )}
-            />
-          </Link>
+      <SidebarHeader
+        className={cn(
+          'justify-center px-2 md:px-3',
+          !collapsed && 'md:justify-start',
+          collapsed &&
+            collapsedSecondarySidebar &&
+            'md:h-auto md:flex-col md:py-3',
         )}
+      >
+        <Link
+          to={Routes.Root}
+          aria-label="RAGFlow"
+          className={cn(
+            'flex size-10 shrink-0 items-center justify-center',
+            collapsed ? 'md:hidden' : 'md:ml-1.5',
+            collapsedSecondarySidebar && 'max-md:hidden',
+          )}
+        >
+          <img
+            src="/logo.svg"
+            alt="RAGFlow logo"
+            className={collapsed ? 'size-5' : 'size-8'}
+          />
+        </Link>
         {!collapsed && (
-          <div className="hidden w-36 shrink-0 md:block">
+          <div className="hidden min-w-0 flex-1 md:block">
             <EnterpriseSidebarTenantSwitcher />
+            <span className="hidden text-[22px] font-bold leading-7 tracking-tight text-text-primary only:block">
+              RAGFlow
+            </span>
           </div>
         )}
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={collapsed ? `RAGFlow ${toggleLabel}` : toggleLabel}
+          title={toggleLabel}
+          onClick={toggleCollapsed}
+          className={cn(
+            'group hidden shrink-0 text-text-secondary hover:text-text-primary md:flex',
+            collapsed && 'size-10',
+          )}
+        >
+          {collapsed ? (
+            <>
+              <img
+                src="/logo.svg"
+                alt=""
+                className="size-5 group-hover:hidden group-focus-visible:hidden"
+              />
+              <LucidePanelLeftOpen className="hidden size-5 group-hover:block group-focus-visible:block" />
+            </>
+          ) : (
+            <LucidePanelLeftClose className="size-4" />
+          )}
+        </Button>
         {collapsedSecondarySidebar && (
-          <div
-            className={cn(
-              'flex size-10 shrink-0 items-center justify-center md:ml-auto',
-              !collapsed && 'md:-translate-x-3',
-            )}
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t('sidebar.expandSidebar')}
+            title={t('sidebar.expandSidebar')}
+            onClick={collapsedSecondarySidebar.onExpand}
           >
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t('sidebar.expandSidebar')}
-              title={t('sidebar.expandSidebar')}
-              onClick={collapsedSecondarySidebar.onExpand}
-            >
-              <LucidePanelLeftOpen className="size-4" />
-            </Button>
-          </div>
+            <LucidePanelLeftOpen className="size-4" />
+          </Button>
         )}
       </SidebarHeader>
 

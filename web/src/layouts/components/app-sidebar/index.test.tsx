@@ -148,6 +148,17 @@ describe('AppSidebar secondary sidebar expansion', () => {
     mockMemorySidebarCollapsed = false;
   });
 
+  it.each([false, true])(
+    'renders the brand name only when expanded (collapsed: %s)',
+    (collapsed) => {
+      mockPrimarySidebarCollapsed = collapsed;
+      renderAppSidebar('/');
+
+      expect(screen.getByRole('link', { name: 'RAGFlow' })).toBeInTheDocument();
+      expect(screen.queryByText('RAGFlow') !== null).toBe(!collapsed);
+    },
+  );
+
   it('expands the Library secondary sidebar on the Files route', () => {
     mockFilesSidebarCollapsed = true;
     mockDatasetSidebarCollapsed = true;
@@ -181,7 +192,6 @@ describe('AppSidebar secondary sidebar expansion', () => {
     });
 
     expect(screen.getByRole('link', { name: 'RAGFlow' })).toBeInTheDocument();
-    expect(expandButton.parentElement).toHaveClass('md:ml-auto');
     fireEvent.click(expandButton);
 
     expect(mockToggleAgentSidebar).toHaveBeenCalledTimes(1);
@@ -189,7 +199,7 @@ describe('AppSidebar secondary sidebar expansion', () => {
     expect(mockTogglePrimarySidebar).not.toHaveBeenCalled();
   });
 
-  it('uses the header control only for the secondary sidebar when the primary sidebar is collapsed', () => {
+  it('expands either sidebar independently when both are collapsed', () => {
     mockPrimarySidebarCollapsed = true;
     mockAgentSidebarCollapsed = true;
     const { container } = renderAppSidebar('/agent/agent-1/setting');
@@ -204,6 +214,13 @@ describe('AppSidebar secondary sidebar expansion', () => {
 
     expect(mockToggleAgentSidebar).toHaveBeenCalledTimes(1);
     expect(mockTogglePrimarySidebar).not.toHaveBeenCalled();
+    const logoButton = screen.getByRole('button', {
+      name: 'RAGFlow sidebar.expandSidebar',
+    });
+    expect(logoButton.querySelector('img')).toHaveAttribute('src', '/logo.svg');
+    fireEvent.click(logoButton);
+    expect(mockTogglePrimarySidebar).toHaveBeenCalledTimes(1);
+    expect(mockToggleAgentSidebar).toHaveBeenCalledTimes(1);
   });
 
   it('expands the chat secondary sidebar on chat detail routes', () => {
@@ -285,9 +302,11 @@ describe('AppSidebar secondary sidebar expansion', () => {
     expect(
       screen.queryByRole('button', { name: 'sidebar.expandSidebar' }),
     ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'sidebar.collapseSidebar' }),
-    ).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'sidebar.collapseSidebar' }),
+    );
+    expect(mockTogglePrimarySidebar).toHaveBeenCalledTimes(1);
+    expect(mockToggleAgentSidebar).not.toHaveBeenCalled();
     expect(screen.getByRole('link', { name: 'RAGFlow' })).toBeInTheDocument();
   });
 });

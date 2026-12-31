@@ -38,6 +38,7 @@ const Routes = {
   Api: '/api',
   Mcp: '/mcp',
   Team: '/team',
+  JoinedTeams: '/team/joined',
   Integrations: '/integrations',
   Plan: '/plan',
   Model: '/model',

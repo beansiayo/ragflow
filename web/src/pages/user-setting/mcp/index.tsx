@@ -131,18 +131,12 @@ export default function McpServer() {
   return (
     <ProfileSettingWrapperCard
       header={
-        <header className="flex flex-row gap-1.5 justify-between items-end">
-          <div>
-            <h2 className="text-text-primary text-2xl font-medium">
-              {t('mcp.mcpServers')}
-            </h2>
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-medium text-text-primary">
+            {t('mcp.mcpServers')}
+          </h2>
 
-            <p className="mt-1 text-text-secondary text-sm">
-              {t('mcp.customizeTheListOfMcpServers')}
-            </p>
-          </div>
-
-          <div className="flex gap-4" role="toolbar">
+          <div className="flex flex-wrap items-center gap-4" role="toolbar">
             <SearchInput
               className="w-40"
               value={searchString}

@@ -62,3 +62,14 @@ export const FlowTypeConfig: Record<
     supportsImport: true,
   },
 };
+
+export const StudioFlowTypes = [FlowType.Compiler, FlowType.Flow] as const;
+
+// Plain /agents links and unknown categories open the agent list.
+export function resolveFlowType(category: string | null): FlowType {
+  return (
+    StudioFlowTypes.find(
+      (type) => FlowTypeConfig[type].canvasCategory === category,
+    ) ?? FlowType.Agent
+  );
+}

@@ -109,7 +109,7 @@ const routeConfigOptions = [
       },
       {
         path: `${Routes.UserSetting}${Routes.Team}`,
-        element: <QueryPreservingNavigate to={Routes.Team} />,
+        element: <QueryPreservingNavigate to={Routes.JoinedTeams} />,
       },
       {
         path: `${Routes.UserSetting}${Routes.Mcp}`,
@@ -204,6 +204,11 @@ const routeConfigOptions = [
             path: Routes.Searches,
             Component: () => import('@/pages/next-searches'),
           },
+          {
+            // One route keeps both search fields when switching /team and /team/joined.
+            path: `${Routes.JoinedTeams}?`,
+            Component: () => import('@/pages/user-setting/setting-team'),
+          },
         ],
       },
       {
@@ -277,10 +282,6 @@ const routeConfigOptions = [
           {
             path: `${Routes.Integrations}${Routes.Mcp}`,
             Component: () => import('@/pages/user-setting/mcp'),
-          },
-          {
-            path: Routes.Team,
-            Component: () => import('@/pages/user-setting/setting-team'),
           },
         ],
       },

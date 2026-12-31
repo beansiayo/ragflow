@@ -14,7 +14,7 @@
  *  limitations under the License.
  */
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 
 const mockNavigateToChat = jest.fn();
 const mockNavigateToDataset = jest.fn();
@@ -106,6 +106,8 @@ describe('Recents', () => {
     renderRecents();
 
     expect(screen.getByText('home.recents')).toBeInTheDocument();
+    expect(screen.getByText('header.dataset')).toBeInTheDocument();
+    expect(screen.getByText('header.chat')).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Dataset'));
     fireEvent.click(screen.getByText('Memory'));
@@ -121,6 +123,38 @@ describe('Recents', () => {
       'agent-1',
       AgentCategory.AgentCanvas,
     );
+  });
+
+  it('scrolls one row by wheel and hides the scrollbar after scrolling stops', () => {
+    jest.useFakeTimers();
+    try {
+      renderRecents();
+      const rail = screen.getByTestId('recent-card-dataset-1').parentElement!;
+      Object.defineProperties(rail, {
+        scrollWidth: { value: 1200 },
+        clientWidth: { value: 600 },
+      });
+      expect(rail.style.scrollbarColor).toBe('transparent transparent');
+      fireEvent.wheel(rail, { deltaY: 80 });
+      expect(rail.scrollLeft).toBe(80);
+      fireEvent.wheel(rail, { deltaY: 20, ctrlKey: true });
+      expect(rail.scrollLeft).toBe(80);
+      fireEvent.scroll(rail);
+      expect(rail.style.scrollbarColor).toContain('var(--border-default)');
+      act(() => {
+        jest.advanceTimersByTime(800);
+      });
+      expect(rail.style.scrollbarColor).toBe('transparent transparent');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('shows the full update timestamp including seconds', () => {
+    const { container } = renderRecents();
+    const times = container.querySelectorAll('time');
+    expect(times).toHaveLength(RecentApps.length);
+    expect(times[0]).toHaveTextContent(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
   });
 
   it('shows the empty state when there are no recent apps', () => {

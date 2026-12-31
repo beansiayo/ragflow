@@ -14,11 +14,13 @@
  *  limitations under the License.
  */
 
-import { AgentQuery } from '@/constants/agent';
+import { AgentQuery, FlowType } from '@/constants/agent';
+import { resolveFlowType } from '@/constants/flow-type';
 import { IS_DESKTOP_BUILD } from '@/constants/build-target';
 import { AgentListItemType } from '@/interfaces/database/agent';
 import { Routes } from '@/routes';
 import {
+  Building2,
   CirclePile,
   DatabaseZap,
   LucideBotMessageSquare,
@@ -30,6 +32,7 @@ import {
   LucideSparkles,
   LucideUserGroup,
   MessagesSquare,
+  Network,
   PackageSearch,
 } from 'lucide-react';
 import { useMemo, type ComponentType } from 'react';
@@ -85,7 +88,13 @@ export const NavItems: NavItem[] = [
     path: Routes.Chats,
     labelKey: 'sidebar.application',
     icon: LucideLayoutGrid,
-    activeAliases: [Routes.Chat, Routes.Searches, Routes.Search],
+    activeAliases: [
+      Routes.Chat,
+      Routes.Searches,
+      Routes.Search,
+      Routes.AgentTemplates,
+      Routes.AgentLogPage,
+    ],
   },
   ...(IS_DESKTOP_BUILD
     ? []
@@ -96,13 +105,7 @@ export const NavItems: NavItem[] = [
           search: `?${AgentQuery.CanvasCategory}=${AgentListItemType.CompilationTemplateGroup}`,
           labelKey: 'sidebar.studio',
           icon: LucideSparkles,
-          activeAliases: [
-            Routes.AgentTemplates,
-            Routes.Agent,
-            Routes.Pipeline,
-            Routes.AgentLogPage,
-            Routes.CompilationTemplatesEditNext,
-          ],
+          activeAliases: [Routes.Pipeline, Routes.CompilationTemplatesEditNext],
         },
       ]),
   ...(IS_DESKTOP_BUILD
@@ -111,7 +114,7 @@ export const NavItems: NavItem[] = [
         {
           key: NavItemKey.Library,
           path: Routes.Files,
-          labelKey: 'sidebar.library',
+          labelKey: 'fileManager.files',
           icon: LucideLibraryBig,
           activeAliases: [],
         },
@@ -198,7 +201,7 @@ export function filterIntegrationChildrenForDesktop(
 
 // Page-level pill tabs rendered above the list pages of a sidebar group.
 export interface PageTabGroup {
-  key: NavItemKey.Context | NavItemKey.Application;
+  key: NavItemKey.Context | NavItemKey.Application | NavItemKey.Team;
   tabs: { path: string; labelKey: string; icon?: NavIcon }[];
 }
 
@@ -231,11 +234,44 @@ export const PageTabGroups: PageTabGroup[] = [
         labelKey: 'header.search',
         icon: PackageSearch,
       },
+      { path: Routes.Agents, labelKey: 'header.flow', icon: Network },
+    ],
+  },
+  {
+    key: NavItemKey.Team,
+    tabs: [
+      {
+        path: Routes.Team,
+        labelKey: 'setting.teamMembers',
+        icon: LucideUserGroup,
+      },
+      {
+        path: Routes.JoinedTeams,
+        labelKey: 'setting.joinedTeams',
+        icon: Building2,
+      },
     ],
   },
 ];
 
-export function getActiveNavItemKey(pathname: string): NavItemKey | undefined {
+export function getActiveNavItemKey(
+  pathname: string,
+  search = '',
+): NavItemKey | undefined {
+  // Lists and editors share paths but use different category parameters.
+  if (
+    matchesPath(pathname, Routes.Agents) ||
+    matchesPath(pathname, Routes.Agent)
+  ) {
+    const param = matchesPath(pathname, Routes.Agents)
+      ? AgentQuery.CanvasCategory
+      : AgentQuery.Category;
+    return resolveFlowType(new URLSearchParams(search).get(param)) ===
+      FlowType.Agent
+      ? NavItemKey.Application
+      : NavItemKey.Studio;
+  }
+
   const item = NavItems.find(
     (x) =>
       (x.path === Routes.Root
@@ -250,26 +286,29 @@ export function getActiveIntegrationKey(pathname: string): string | undefined {
   return IntegrationChildren.find((x) => matchesPath(pathname, x.path))?.key;
 }
 
-export function getActivePageTab(pathname: string) {
-  const group = PageTabGroups.find((g) =>
-    g.tabs.some((tab) => matchesPath(pathname, tab.path)),
-  );
-  if (!group) {
-    return undefined;
+export function getActivePageTab(
+  pathname: string,
+  activeNavKey = getActiveNavItemKey(pathname),
+) {
+  const group = PageTabGroups.find((item) => item.key === activeNavKey);
+  // Prefer the nested list over its parent, e.g. /team/joined over /team.
+  const activeTab = group?.tabs
+    .filter((tab) => matchesPath(pathname, tab.path))
+    .sort((a, b) => b.path.length - a.path.length)[0];
+  if (group && activeTab) {
+    return { group, activePath: activeTab.path };
   }
-  const activeTab = group.tabs.find((tab) => matchesPath(pathname, tab.path));
-  return { group, activePath: activeTab?.path ?? group.tabs[0].path };
 }
 
 export function useActiveNavigation() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
 
-  return useMemo(
-    () => ({
-      activeNavKey: getActiveNavItemKey(pathname),
+  return useMemo(() => {
+    const activeNavKey = getActiveNavItemKey(pathname, search);
+    return {
+      activeNavKey,
       activeIntegrationKey: getActiveIntegrationKey(pathname),
-      pageTab: getActivePageTab(pathname),
-    }),
-    [pathname],
-  );
+      pageTab: getActivePageTab(pathname, activeNavKey),
+    };
+  }, [pathname, search]);
 }

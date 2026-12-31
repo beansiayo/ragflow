@@ -53,11 +53,11 @@ describe('getActiveNavItemKey', () => {
     ['/chat/1', NavItemKey.Application],
     ['/searches', NavItemKey.Application],
     ['/search/1', NavItemKey.Application],
-    ['/agents', NavItemKey.Studio],
-    ['/agent-templates', NavItemKey.Studio],
-    ['/agent/1', NavItemKey.Studio],
+    ['/agents', NavItemKey.Application],
+    ['/agent-templates', NavItemKey.Application],
+    ['/agent/1', NavItemKey.Application],
     ['/pipeline/1', NavItemKey.Studio],
-    ['/agent-log-page/1', NavItemKey.Studio],
+    ['/agent-log-page/1', NavItemKey.Application],
     ['/compilation-templates/edit-next', NavItemKey.Studio],
     ['/compilation-templates/edit-next/1', NavItemKey.Studio],
     ['/files', NavItemKey.Library],
@@ -65,6 +65,25 @@ describe('getActiveNavItemKey', () => {
     ['/team', NavItemKey.Team],
   ])('maps %s to %s', (pathname, expected) => {
     expect(getActiveNavItemKey(pathname)).toBe(expected);
+  });
+
+  it.each([
+    ['/agents', '?isCreate=true', NavItemKey.Application],
+    ['/agents', '?canvas_category=agent_canvas', NavItemKey.Application],
+    ['/agents', '?page=3&canvas_category=dataflow_canvas', NavItemKey.Studio],
+    [
+      '/agents',
+      '?canvas_category=compilation_template_group',
+      NavItemKey.Studio,
+    ],
+    ['/agent/1/setting', '?category=agent_canvas', NavItemKey.Application],
+    [
+      '/agent/1/version-history',
+      '?category=dataflow_canvas',
+      NavItemKey.Studio,
+    ],
+  ])('maps %s%s to %s', (path, search, expected) => {
+    expect(getActiveNavItemKey(path, search)).toBe(expected);
   });
 
   it('leaves integrations children to the integrations group', () => {
@@ -108,12 +127,13 @@ describe('getActivePageTab', () => {
   });
 
   it('returns the application group with the active tab', () => {
+    expect(getActivePageTab('/agents')?.activePath).toBe('/agents');
     expect(getActivePageTab('/chats')?.activePath).toBe('/chats');
     expect(getActivePageTab('/searches')?.activePath).toBe('/searches');
   });
 
   it('returns no group for pages outside tab groups', () => {
-    expect(getActivePageTab('/agents')).toBeUndefined();
+    expect(getActivePageTab('/agents', NavItemKey.Studio)).toBeUndefined();
     expect(getActivePageTab('/dataset/files/1')).toBeUndefined();
     expect(getActivePageTab('/chat/1')).toBeUndefined();
     expect(getActivePageTab('/')).toBeUndefined();

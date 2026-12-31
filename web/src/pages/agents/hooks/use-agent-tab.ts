@@ -14,30 +14,19 @@
  *  limitations under the License.
  */
 
-import { AgentQuery, FlowType } from '@/constants/agent';
-import { AgentTabCategory, FlowTypeConfig } from '@/constants/flow-type';
+import { AgentQuery } from '@/constants/agent';
+import { FlowTypeConfig, resolveFlowType } from '@/constants/flow-type';
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router';
-import { CanvasCategoryToFlowType } from '../constant';
-
-const DefaultTabCategory = FlowTypeConfig[FlowType.Agent].canvasCategory;
-
-function resolveTabCategory(value: string | null): AgentTabCategory {
-  return value && CanvasCategoryToFlowType[value] !== undefined
-    ? (value as AgentTabCategory)
-    : DefaultTabCategory;
-}
 
 export function useAgentTab() {
   const [searchUrl, setSearchUrl] = useSearchParams();
 
-  const activeCategory = resolveTabCategory(
-    searchUrl.get(AgentQuery.CanvasCategory),
-  );
+  const activeType = resolveFlowType(searchUrl.get(AgentQuery.CanvasCategory));
+  const activeCategory = FlowTypeConfig[activeType].canvasCategory;
 
   const handleTabChange = useCallback(
-    (value: string | number) => {
-      const nextCategory = resolveTabCategory(String(value));
+    (nextCategory: string) => {
       if (nextCategory === activeCategory) {
         return;
       }
@@ -53,7 +42,7 @@ export function useAgentTab() {
     searchUrl,
     setSearchUrl,
     activeCategory,
-    activeType: CanvasCategoryToFlowType[activeCategory],
+    activeType,
     handleTabChange,
   };
 }

@@ -53,6 +53,7 @@ export enum Routes {
   Api = '/api',
   Mcp = '/mcp',
   Team = '/team',
+  JoinedTeams = `${Team}/joined`,
   Integrations = '/integrations',
   Plan = '/plan',
   Model = '/model',

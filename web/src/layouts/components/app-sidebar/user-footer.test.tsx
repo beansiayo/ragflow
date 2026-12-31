@@ -19,7 +19,6 @@ import { TenantMembershipStatus } from '@/pages/user-setting/constants';
 import { MemoryRouter } from 'react-router';
 import { UserFooter } from './user-footer';
 
-const mockTogglePrimarySidebar = jest.fn();
 let mockPrimarySidebarCollapsed = false;
 let mockExposeApi = true;
 let mockExposeApiLoading = false;
@@ -69,7 +68,6 @@ jest.mock('@/hooks/use-user-setting-request', () => ({
 jest.mock('./use-sidebar-collapse', () => ({
   useSidebarCollapse: () => ({
     collapsed: mockPrimarySidebarCollapsed,
-    toggleCollapsed: mockTogglePrimarySidebar,
   }),
 }));
 
@@ -102,19 +100,17 @@ describe('UserFooter', () => {
     mockTenantData = [];
   });
 
-  it('collapses the primary sidebar from the bottom bar', () => {
+  it('omits the help and collapse buttons from the footer', () => {
     renderUserFooter();
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'sidebar.collapseSidebar' }),
-    );
-
-    expect(mockTogglePrimarySidebar).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId('help-menu')).toBeInTheDocument();
+    expect(screen.queryByTestId('help-menu')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'sidebar.collapseSidebar' }),
+    ).not.toBeInTheDocument();
     expect(screen.getByTestId('upgrade-badge')).toBeInTheDocument();
   });
 
-  it('keeps account actions and theme separate from the help menu', () => {
+  it('keeps account actions and theme in the avatar menu', () => {
     renderUserFooter();
 
     fireEvent.keyDown(screen.getByTestId('settings-entrypoint'), {
@@ -159,22 +155,18 @@ describe('UserFooter', () => {
       ).not.toBeInTheDocument();
     },
   );
-  it('places the invitation bell between the avatar and help when collapsed', () => {
+  it('places the invitation bell after the avatar when collapsed', () => {
     mockPrimarySidebarCollapsed = true;
     mockTenantData = [{ status: TenantMembershipStatus.Invited }];
     renderUserFooter();
 
     const avatarButton = screen.getByTestId('settings-entrypoint');
     const bellButton = screen.getByTestId('invitation-bell');
-    const helpButton = screen.getByTestId('help-menu');
+    expect(screen.queryByTestId('help-menu')).not.toBeInTheDocument();
 
     expect(bellButton.parentElement).toHaveClass('md:flex-col');
     expect(
       avatarButton.compareDocumentPosition(bellButton) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(
-      bellButton.compareDocumentPosition(helpButton) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
@@ -206,15 +198,19 @@ describe('UserFooter', () => {
     ).toBeTruthy();
   });
 
-  it('expands from the bottom bar and hides Upgrade when collapsed', () => {
+  it('omits the avatar menu expander and hides Upgrade when collapsed', () => {
     mockPrimarySidebarCollapsed = true;
     renderUserFooter();
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'sidebar.expandSidebar' }),
-    );
-
-    expect(mockTogglePrimarySidebar).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByRole('button', { name: 'sidebar.expandSidebar' }),
+    ).not.toBeInTheDocument();
+    fireEvent.keyDown(screen.getByTestId('settings-entrypoint'), {
+      key: 'ArrowDown',
+    });
+    expect(
+      screen.queryByRole('menuitem', { name: 'sidebar.expandSidebar' }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'sidebar.collapseSidebar' }),
     ).not.toBeInTheDocument();

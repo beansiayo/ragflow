@@ -15,14 +15,15 @@
  */
 
 import { PillToggleGroup } from '@/components/pill-toggle-group';
-import { AgentTabCategory, FlowTypeConfig } from '@/constants/flow-type';
+import {
+  AgentTabCategory,
+  FlowTypeConfig,
+  StudioFlowTypes,
+} from '@/constants/flow-type';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AgentTabs } from './constant';
 
-// The Compilation / Pipeline / Workflow tab group at the top of the agents
-// list, driven by the canvas_category URL param.
-export function AgentTabGroup({
+export function StudioTabGroup({
   activeCategory,
   onTabChange,
 }: {
@@ -33,7 +34,7 @@ export function AgentTabGroup({
 
   const tabOptions = useMemo(
     () =>
-      AgentTabs.map((flowType) => {
+      StudioFlowTypes.map((flowType) => {
         const config = FlowTypeConfig[flowType];
         return {
           value: config.canvasCategory,

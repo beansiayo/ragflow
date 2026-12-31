@@ -33,6 +33,7 @@ import { useFetchFileList } from '@/hooks/use-file-request';
 import { formatDate } from '@/utils/date';
 import { LucidePlus } from 'lucide-react';
 import { useEffect } from 'react';
+import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { CreateFolderDialog } from './create-folder-dialog';
 import { FileBreadcrumb } from './file-breadcrumb';
@@ -61,6 +62,14 @@ export default function Files() {
     fileUploadLoading,
     onFileUploadOk,
   } = useHandleUploadFile();
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    if (params.get('isCreate') !== 'true') return;
+    showFileUploadModal();
+    const next = new URLSearchParams(params);
+    next.delete('isCreate');
+    setParams(next, { replace: true });
+  }, [params, setParams, showFileUploadModal]);
 
   const {
     folderCreateModalVisible,
